@@ -1,0 +1,64 @@
+/* Design tokens: font, palette, type scale and layout.
+   To change how the page looks, start here. Components only read these
+   properties, and so do the character screens (see assets/js/looks.js). */
+
+/* Cascade order for the whole site. Later layers win regardless of
+   selector specificity, so components never need !important. */
+@layer tokens, base, components, utilities;
+
+/* ---------- font (vendored, latin subset, SIL OFL 1.1) ----------
+   One family for everything. All its weights are the same width, so a letter
+   can change weight without moving the ones next to it. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer tokens {
+  :root {
+    /* There is one palette. "only" keeps Chrome on Android from darkening the
+       page by itself, which turns the lime green and leaves the screens as
+       they were. */
+    color-scheme: only light;
+
+    /* palette */
+    --ink: #0a0a0a;
+    --paper: #f4f1ea;
+    --paper-2: #ebe7dd;
+    --muted: #5a574f;
+    --accent: #d6ff3a;  /* only on ink or behind ink, it cannot be read on paper */
+
+    /* tones derived from the palette */
+    --rule: color-mix(in oklab, var(--ink) 18%, transparent);
+    --on-ink-soft: color-mix(in oklab, var(--paper) 72%, var(--ink));
+    --on-ink-rule: color-mix(in oklab, var(--paper) 24%, var(--ink));
+
+    /* greys of the character screens */
+    --screen-mid: #a09d95;
+    --screen-dim: #5b5954;
+    --screen-faint: #2e2d2b;
+    --screen-code: #3a3936;  /* the source code in the dark parts of the portrait */
+
+    /* type */
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    --fs-small: 0.8125rem;
+    --fs-body: 1rem;
+    --fs-lead: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+    --fs-title: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
+    --fs-cmd: clamp(1.375rem, 1rem + 1.4vw, 2.125rem);
+    --tight: -0.045em;
+
+    /* layout. The main breakpoint is 900px, where components switch to their
+       desktop layout with @media (width > 900px). */
+    --gutter: clamp(20px, 4vw, 64px);
+    --section-pad: clamp(72px, 10vw, 144px);
+    --bar: 40px;
+
+    @media (width <= 900px) {
+      --bar: 48px;
+    }
+  }
+}
