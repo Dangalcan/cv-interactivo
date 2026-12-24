@@ -143,8 +143,10 @@ test('a typed question finds its answer', async ({ page }) => {
   }
   await ask('¿Cuánto quieres cobrar?');
   await expect(reply.getByRole('link', { name: 'Escríbeme' })).toBeVisible();
-  await ask('¿Qué estudiaste?');
-  await expect.poll(() => page.locator('#camino').evaluate((element) => Math.abs(Math.round(element.getBoundingClientRect().top)))).toBeLessThanOrEqual(2);
+  for (const typed of ['¿Qué estudiaste?', '¿Algún curso?', '¿Te gusta debatir?']) {
+    await ask(typed);
+    await expect.poll(() => page.locator('#camino').evaluate((element) => Math.abs(Math.round(element.getBoundingClientRect().top))), typed).toBeLessThanOrEqual(2);
+  }
 });
 
 test('the lander keeps the score', async ({ page }) => {
