@@ -1,0 +1,740 @@
+/* One block per area of the page, in the order they appear in index.html.
+   Class names are BEM (block__element--modifier). Styles are mobile first,
+   and each block carries its own desktop rules in a nested @media. */
+
+@layer components {
+  /* ========== skip link ========== */
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 30;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: var(--accent);
+    translate: 0 -200%;
+
+    &:focus {
+      translate: 0 0;
+    }
+  }
+
+  /* ========== status bar ========== */
+  .bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    align-items: stretch;
+    height: calc(var(--bar) + env(safe-area-inset-bottom));
+    padding: 0 6px env(safe-area-inset-bottom);
+    background: var(--accent);
+    /* On phones whose pixels do not add up to a whole height, the page showed
+       through under the bar. */
+    box-shadow: 0 4px 0 var(--accent);
+    color: var(--ink);
+    /* Large text on a phone leaves a narrow page. The second size keeps every
+       section and both buttons in it. */
+    font-size: min(0.75rem, 3.4vw);
+    font-weight: 500;
+    line-height: var(--bar);
+    white-space: nowrap;
+
+    @media (width > 900px) {
+      padding-inline: var(--gutter);
+      font-size: 0.875rem;
+    }
+
+    a,
+    button {
+      display: block;
+      padding-inline: 0.33em;
+      text-decoration: none;
+
+      @media (width > 900px) {
+        padding-inline: 1ch;
+      }
+    }
+    a:hover,
+    button:hover {
+      background: var(--ink);
+      color: var(--accent);
+    }
+    :focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  .bar__session,
+  .bar__index,
+  .bar__clock,
+  .bar__word {
+    display: none;
+
+    @media (width > 900px) {
+      display: inline;
+    }
+  }
+  .bar__session {
+    margin-right: 1ch;
+    font-weight: 700;
+  }
+
+  .bar__windows {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    /* tmux marks the current window with an asterisk. The space for it is
+       always there, so nothing moves when it changes. */
+    a::after {
+      content: " ";
+      white-space: pre;
+    }
+    a[aria-current] {
+      font-weight: 800;
+    }
+    a[aria-current]::after {
+      content: "*";
+      content: "*" / "";
+    }
+  }
+
+  .bar__tools {
+    display: flex;
+    margin-left: auto;
+
+    button {
+      min-width: 3em;
+    }
+    button[aria-expanded="true"] {
+      background: var(--ink);
+      color: var(--accent);
+    }
+  }
+  .bar__clock {
+    padding-left: 1ch;
+  }
+
+  /* ========== home ========== */
+  .home {
+    container-type: inline-size;
+    display: grid;
+    gap: 20px;
+    padding: 20px var(--gutter) 0;
+
+    @media (width > 900px) {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      gap: 0 clamp(24px, 4vw, 72px);
+      min-height: min(calc(100svh - var(--bar)), 1200px);
+      padding: 36px 0 44px var(--gutter);
+    }
+
+    .cmd {
+      margin-bottom: 0;
+    }
+  }
+
+  /* Three names of six letters in a font where every letter is as wide as the
+     next, so they stack into a block. Six letters are 3.6em before tightening. */
+  .name {
+    display: grid;
+    font-size: min(calc(100cqi / 3.44), 24svh);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+    white-space: nowrap;
+    user-select: none;
+
+    @media (width > 900px) {
+      align-self: center;
+      font-size: min(13.2cqi, 20.5svh, 240px);
+    }
+  }
+
+  .name__line > span {
+    display: inline-block;
+  }
+  .js:not(.still) .name__line > span {
+    animation: appear 1ms calc(var(--i) * 45ms + 0.7s) both;
+  }
+  @keyframes appear {
+    from { opacity: 0; }
+  }
+
+  .portrait {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    margin-inline: calc(-1 * var(--gutter));
+
+    @media (width > 900px) {
+      grid-area: 1 / 2 / 4 / 3;
+      aspect-ratio: auto;
+      margin: -36px 0 -44px;
+    }
+
+    img,
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    img {
+      object-fit: cover;
+      object-position: 78% 0;
+      filter: grayscale(1) contrast(1.2);
+    }
+    /* The picture stays for screen readers, under the drawing. */
+    canvas + img,
+    img:has(+ canvas) {
+      opacity: 0;
+    }
+  }
+
+  .fetch {
+    display: grid;
+    gap: 2px 32px;
+    font-size: 0.9375rem;
+
+    @media (width > 900px) {
+      grid-template-columns: repeat(2, max-content);
+    }
+
+    div {
+      display: grid;
+      grid-template-columns: 8ch 1fr;
+    }
+    dt {
+      font-weight: 800;
+    }
+  }
+
+  /* ========== intro ========== */
+  .intro {
+    display: grid;
+    gap: 72px;
+
+    @media (width > 900px) {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: clamp(48px, 7vw, 120px);
+    }
+  }
+
+  .lede {
+    max-width: 46ch;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+
+    mark {
+      padding: 0.1em 0.3em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      background: var(--ink);
+      color: var(--accent);
+    }
+  }
+
+  .awards {
+    border-bottom: 1px solid var(--rule);
+
+    li {
+      display: grid;
+      grid-template-columns: 6ch 1fr;
+      align-items: baseline;
+      padding-block: 12px;
+      border-top: 1px solid var(--rule);
+    }
+    b {
+      font-weight: 800;
+    }
+    a {
+      justify-self: start;
+    }
+    span {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: var(--fs-small);
+    }
+  }
+
+  /* ========== work ========== */
+  .work {
+    display: grid;
+
+    @media (width > 900px) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(32px, 5vw, 88px);
+    }
+  }
+
+  /* The screen comes first in the markup, so on phones it sits on top and the
+     text goes by under it. On desktop it moves to the right. */
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 44svh;
+    margin-inline: calc(-1 * var(--gutter));
+    background: var(--ink);
+    color: var(--paper);
+
+    @media (width > 900px) {
+      --edge: clamp(20px, 5svh, 56px);
+
+      order: 2;
+      top: var(--edge);
+      height: calc(100svh - var(--bar) - 2 * var(--edge));
+      margin-inline: 0 calc(-1 * var(--gutter));
+    }
+  }
+
+  .stage,
+  .contact {
+    /* Buttons there have ink text, and an ink outline would not be seen. */
+    :focus-visible {
+      outline-color: var(--paper);
+    }
+  }
+
+  .stage__screen {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    touch-action: pan-y;
+  }
+
+  .stage__line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2ch;
+    padding: 8px 16px;
+    color: var(--on-ink-soft);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+
+    @media (width > 900px) {
+      padding: 12px 20px;
+    }
+  }
+  .stage__path {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .stage__tools {
+    display: flex;
+    gap: 1ch;
+    white-space: nowrap;
+
+    button {
+      margin-block: -5px;
+      padding: 5px 1ch;
+      background: var(--accent);
+      color: var(--ink);
+      font-weight: 700;
+      touch-action: none;
+      user-select: none;
+    }
+    button:hover {
+      background: var(--paper);
+    }
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 3ch;
+    margin-top: 18px;
+    font-size: var(--fs-small);
+
+    a {
+      padding-block: 4px;
+    }
+  }
+
+  /* ========== about ========== */
+  .about {
+    display: grid;
+    gap: 72px;
+
+    @media (width > 900px) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(32px, 5vw, 88px);
+    }
+  }
+
+  /* The graph of git log. The main line runs down the left and the summer in
+     Geneva leaves it and comes back. */
+  .log {
+    --lane: 26px;
+    --line: 3px;
+
+    @media (width > 900px) {
+      --lane: 40px;
+    }
+
+    > li {
+      position: relative;
+      padding: 0 0 44px calc(var(--lane) * 2);
+    }
+    > li::before {
+      content: "";
+      position: absolute;
+      top: 0.8em;
+      bottom: -0.8em;
+      left: 7px;
+      width: var(--line);
+      background: var(--ink);
+    }
+    > li:last-child::before {
+      display: none;
+    }
+    > li::after {
+      content: "";
+      position: absolute;
+      top: calc(0.8em - 8px);
+      left: 0;
+      width: 17px;
+      height: 17px;
+      background: var(--accent);
+      border: var(--line) solid var(--ink);
+    }
+    h3 {
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+    }
+    > li > p:last-child {
+      max-width: 58ch;
+      margin-top: 6px;
+    }
+  }
+
+  .log__ref {
+    span {
+      margin-left: 1ch;
+      color: var(--muted);
+    }
+  }
+
+  .log__side {
+    /* The branch itself hangs from the year, the first thing in the entry. */
+    .log__ref::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      bottom: 12px;
+      left: 7px;
+      width: var(--lane);
+      border: var(--line) solid var(--ink);
+      border-left: 0;
+      border-radius: 0 20px 20px 0;
+    }
+    &.log__side::after {
+      left: calc(var(--lane) - 3px);
+      background: var(--ink);
+    }
+  }
+
+  /* Browsers that can tie an animation to the scroll draw the lines as the
+     page moves. In the others they are already drawn. */
+  @supports (animation-timeline: view()) {
+    .js:not(.still) .log > li::before {
+      transform-origin: top;
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 45%;
+    }
+    .js:not(.still) .log__side .log__ref::before {
+      animation: uncover linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+  @keyframes grow {
+    from { scale: 1 0; }
+  }
+  @keyframes uncover {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+
+  .about__side .cmd:not(:first-child) {
+    margin-top: 72px;
+  }
+
+  .plain {
+    display: grid;
+    gap: 20px;
+
+    b {
+      display: block;
+    }
+  }
+
+  /* ========== contact ========== */
+  .contact {
+    padding-top: calc(var(--section-pad) * 0.7);
+
+    a:hover {
+      background: var(--accent);
+      color: var(--ink);
+    }
+  }
+
+  .banner {
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    height: clamp(170px, 34vw, 520px);
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .contact__body {
+    display: grid;
+    gap: 48px;
+    margin-top: 40px;
+
+    @media (width > 900px) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(32px, 5vw, 88px);
+    }
+  }
+
+  .contact__text {
+    max-width: 48ch;
+    font-size: var(--fs-lead);
+  }
+
+  .go {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 14px 24px;
+    background: var(--accent);
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 800;
+    text-decoration: none;
+
+    .contact &:hover {
+      background: var(--paper);
+    }
+  }
+
+  .links {
+    li {
+      display: grid;
+      grid-template-columns: 11ch minmax(0, 1fr);
+      padding-block: 10px;
+      border-top: 1px solid var(--on-ink-rule);
+    }
+    span {
+      color: var(--on-ink-soft);
+    }
+    a {
+      justify-self: start;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    margin-top: 72px;
+    padding-block: 24px;
+    border-top: 1px solid var(--on-ink-rule);
+    color: var(--on-ink-soft);
+    font-size: var(--fs-small);
+  }
+
+  /* ========== questions and game ========== */
+  .hello__how {
+    margin-top: 24px;
+    font-size: var(--fs-lead);
+  }
+  .hello .go {
+    margin-top: 16px;
+
+    &:hover {
+      background: var(--ink);
+      color: var(--accent);
+    }
+  }
+
+  .asks {
+    align-self: start;
+    min-width: 0;
+    padding-top: 24px;
+
+    @media (width > 900px) {
+      padding-top: 0;
+    }
+  }
+
+  .ask {
+    border-top: 1px solid var(--rule);
+    /* Clear of the screen, which stays on top on phones. */
+    scroll-margin-top: calc(44svh + 12px);
+
+    @media (width > 900px) {
+      scroll-margin-top: 24px;
+    }
+
+    summary {
+      display: flex;
+      gap: 1ch;
+      padding-block: 13px;
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.4;
+      list-style: none;
+      cursor: pointer;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary::before {
+      content: "+";
+      content: "+" / "";
+      flex: none;
+      width: 1ch;
+    }
+    &.is-asked:not([open]) summary {
+      color: var(--muted);
+    }
+    &[open] summary::before {
+      content: ">";
+      content: ">" / "";
+    }
+    &[open] summary {
+      background: var(--accent);
+      box-shadow: 0.5em 0 0 var(--accent), -0.5em 0 0 var(--accent);
+    }
+    /* On a touch screen the last thing touched would stay like this. */
+    @media (hover: hover) {
+      &:not([open]) summary:hover {
+        background: var(--ink);
+        box-shadow: 0.5em 0 0 var(--ink), -0.5em 0 0 var(--ink);
+        color: var(--accent);
+      }
+    }
+  }
+  .ask__answer {
+    max-width: 58ch;
+    padding: 16px 0 32px 2ch;
+
+    p + p {
+      margin-top: 14px;
+    }
+  }
+  .js:not(.still) .ask[open] .ask__answer {
+    animation: answer 0.6s steps(12);
+  }
+  @keyframes answer {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+
+  .kit {
+    display: grid;
+    gap: 10px;
+
+    div {
+      display: grid;
+      grid-template-columns: 15ch minmax(0, 1fr);
+
+      @media (width <= 340px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    dt {
+      font-weight: 700;
+    }
+  }
+
+  /* The visitor's own question, at a prompt like the one of the shell. */
+  .ask-line {
+    display: flex;
+    gap: 1ch;
+    padding: 14px 16px;
+    background: var(--ink);
+    color: var(--paper);
+    scroll-margin-top: calc(44svh + 12px);
+
+    span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: 0;
+      outline: 0;
+      color: inherit;
+      caret-color: var(--accent);
+      caret-shape: block;
+      font: inherit;
+    }
+    input::placeholder {
+      color: var(--on-ink-soft);
+      opacity: 1;
+    }
+    &:focus-within {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+  }
+  .ask-reply {
+    min-height: 1lh;
+    margin-top: 12px;
+  }
+
+  .game {
+    padding-bottom: 0;
+
+    .stage {
+      position: relative;
+      top: 0;
+      height: 56svh;
+
+      @media (width > 900px) {
+        height: min(68svh, 640px);
+      }
+    }
+  }
+  .game__text {
+    align-self: center;
+    padding-top: 32px;
+
+    > p {
+      max-width: 46ch;
+    }
+    > p + p {
+      margin-top: 18px;
+    }
+    .go {
+      margin-top: 8px;
+    }
+    .go:hover {
+      background: var(--ink);
+      color: var(--accent);
+    }
+  }
+  .game__lead {
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+  }
+  .game__score {
+    min-height: 2lh;
+    font-weight: 700;
+  }
+}

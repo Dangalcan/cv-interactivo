@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The "D" is the JetBrains Mono Bold glyph as a path, so it looks the same
+       everywhere (a favicon cannot load the site's web fonts). -->
+  <rect width="32" height="32" fill="#0a0a0a"/>
+  <path fill="#f4f1ea" d="M11.95 22.5V9.36H15.86Q17.19 9.36 18.17 9.87Q19.15 10.37 19.69 11.29Q20.24 12.21 20.24 13.46V18.38Q20.24 19.62 19.69 20.55Q19.15 21.48 18.17 21.99Q17.19 22.5 15.86 22.5ZM14.2 20.43H15.86Q16.84 20.43 17.41 19.88Q17.99 19.33 17.99 18.38V13.46Q17.99 12.53 17.41 11.98Q16.84 11.43 15.86 11.43H14.2Z"/>
+</svg>
