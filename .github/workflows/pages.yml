@@ -1,0 +1,51 @@
+name: Deploy to GitHub Pages
+
+# The page is static: no build, the files in the repository are the page.
+# A deploy copies the published files into _site/ and hands them to GitHub Pages.
+#
+# One-time setup in the repository: Settings > Pages > Source = GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Only what the page serves. README, scripts, tests and workflows stay out.
+      - name: Collect the page files
+        run: |
+          mkdir _site
+          cp -r index.html favicon.svg apple-touch-icon.png assets _site/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
