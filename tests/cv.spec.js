@@ -182,7 +182,7 @@ test.describe('with reduced motion', () => {
     await page.waitForTimeout(600);
     expect((await look(portrait)).sum).toBe(sum);
     await drawn(page.locator('.interview .stage__screen'));
-    await expect(page.locator('.lede')).toHaveCSS('clip-path', 'none');
+    await expect(page.locator('.lede').first()).toHaveCSS('clip-path', 'none');
   });
 });
 
@@ -192,7 +192,7 @@ test.describe('without JavaScript', () => {
   test('the page reads in full and the questions open', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.portrait img')).toBeVisible();
-    await expect(page.locator('.lede')).toHaveCSS('clip-path', 'none');
+    await expect(page.locator('.lede').first()).toHaveCSS('clip-path', 'none');
     await page.locator('.ask summary', { hasText: '¿Qué idiomas hablas?' }).click();
     await expect(page.getByText('Nativo')).toBeVisible();
     for (const extra of ['.stage', '.ask-line', '.game__start']) await expect(page.locator(extra).first()).toBeHidden();

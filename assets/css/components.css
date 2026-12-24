@@ -238,6 +238,10 @@
     }
   }
 
+  .lede--more {
+    margin-top: 1lh;
+  }
+
   .awards {
     border-bottom: 1px solid var(--rule);
 
